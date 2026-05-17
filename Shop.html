@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VC Jerseys – Shop</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar"></nav>
+
+<!-- SEARCH OVERLAY -->
+<div class="search-overlay" id="searchOverlay"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════ SHOP LAYOUT ═══════════ -->
+<div class="shop-layout">
+
+  <!-- LEFT FILTERS -->
+  <div class="filters-panel">
+    <h2>⚙ FILTERS</h2>
+
+    <div class="filter-group">
+      <h3>TEAM ↕</h3>
+      <ul>
+        <li class="active" onclick="applyFilter('team','all',this)">ALL</li>
+        <li onclick="applyFilter('team','real madrid',this)">Real Madrid</li>
+        <li onclick="applyFilter('team','barcelona',this)">FC. Barcelona</li>
+        <li onclick="applyFilter('team','arsenal',this)">Arsenal</li>
+        <li onclick="applyFilter('team','brazil',this)">Brazil</li>
+        <li onclick="applyFilter('team','juventus',this)">Juventus</li>
+        <li onclick="applyFilter('team','bayern',this)">Bayern Munich</li>
+      </ul>
+    </div>
+
+    <div class="filter-group">
+      <h3>SIZE ↕</h3>
+      <ul>
+        <li onclick="applyFilter('size','S',this)">S</li>
+        <li onclick="applyFilter('size','M',this)">M</li>
+        <li onclick="applyFilter('size','L',this)">L</li>
+        <li onclick="applyFilter('size','XL',this)">XL</li>
+        <li onclick="applyFilter('size','XXL',this)">XXL</li>
+        <li onclick="applyFilter('size','XXXL',this)">XXXL</li>
+      </ul>
+    </div>
+
+    <div class="filter-group">
+      <h3>LEAGUE ↕</h3>
+      <ul>
+        <li onclick="applyFilter('team','la liga',this)">La Liga</li>
+        <li onclick="applyFilter('team','premier league',this)">Premier League</li>
+        <li onclick="applyFilter('team','bundesliga',this)">Bundesliga</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CENTER GRID -->
+  <div>
+    <h2 class="shop-center-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      TOP SEARCH
+    </h2>
+    <div class="shop-grid" id="shop-grid"></div>
+  </div>
+
+  <!-- RIGHT FILTERS -->
+  <div class="filters-panel">
+    <h2>☰ FILTERS</h2>
+
+    <div class="filter-group">
+      <h3>PRICE ↕</h3>
+      <ul>
+        <li onclick="applyFilter('price','under30',this)">Under 30$</li>
+        <li onclick="applyFilter('price','30-40',this)">30$ – 40$</li>
+        <li onclick="applyFilter('price','over40',this)">Over 40$</li>
+      </ul>
+    </div>
+
+    <div class="filter-group">
+      <h3>RATING ↕</h3>
+      <ul>
+        <li onclick="applyFilter('rating','5',this)">★★★★★</li>
+        <li onclick="applyFilter('rating','4',this)">★★★★+</li>
+      </ul>
+    </div>
+
+    <div class="filter-group">
+      <h3>TYPE ↕</h3>
+      <ul>
+        <li onclick="applyFilter('type','special',this)">Special Edition</li>
+        <li onclick="applyFilter('type','nation',this)">National Team</li>
+        <li onclick="applyFilter('type','club',this)">Club Kit</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer id="footer"></footer>
+
+<script src="js/script.js"></script>
+<script>
+  let activeFilters = { team: 'all', price: null, type: null };
+
+  function applyFilter(type, val, el) {
+    activeFilters[type] = val;
+
+    // Update active class only within the same filter group
+    el.closest('ul').querySelectorAll('li').forEach(li => li.classList.remove('active'));
+    el.classList.add('active');
+
+    renderShopGrid();
+  }
+
+  function renderShopGrid() {
+    let items = PRODUCTS;
+
+    // Team filter
+    if (activeFilters.team && activeFilters.team !== 'all') {
+      items = items.filter(p =>
+        p.tags.some(t => t.toLowerCase().includes(activeFilters.team))
+      );
+    }
+
+    // Price filter
+    if (activeFilters.price === 'under30') items = items.filter(p => p.price < 30);
+    if (activeFilters.price === '30-40')   items = items.filter(p => p.price >= 30 && p.price <= 40);
+    if (activeFilters.price === 'over40')  items = items.filter(p => p.price > 40);
+
+    // Type filter
+    if (activeFilters.type) {
+      items = items.filter(p => p.tags.includes(activeFilters.type));
+    }
+
+    const grid = document.getElementById('shop-grid');
+    if (!items.length) {
+      grid.innerHTML = '<p style="font-family:var(--barlow);font-size:18px;color:#999;grid-column:1/-1">No jerseys match this filter.</p>';
+      return;
+    }
+    grid.innerHTML = items.map(p => productCardHTML(p)).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderShopGrid();
+  });
+</script>
+</body>
+</html>

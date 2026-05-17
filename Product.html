@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VC Jerseys – Product</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar"></nav>
+
+<!-- SEARCH OVERLAY -->
+<div class="search-overlay" id="searchOverlay"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════ PRODUCT PAGE ═══════════ -->
+<div class="product-page">
+
+  <h1 class="product-title-top" id="prod-name"></h1>
+
+  <div class="product-wrapper">
+
+    <!-- LEFT: Image -->
+    <div class="product-image-area">
+      <img id="prod-img" src="" alt="Jersey" onerror="this.style.opacity=0.2" />
+    </div>
+
+    <!-- RIGHT: Info -->
+    <div class="product-info">
+
+      <h2>TEAM DESCRIPTION</h2>
+      <p class="team-desc" id="prod-desc"></p>
+
+      <h2>SIZE CHART</h2>
+      <div class="size-buttons">
+        <button class="size-btn active" onclick="selectSize(this,'S')">S</button>
+        <button class="size-btn" onclick="selectSize(this,'M')">M</button>
+        <button class="size-btn" onclick="selectSize(this,'L')">L</button>
+        <button class="size-btn" onclick="selectSize(this,'XL')">XL</button>
+        <button class="size-btn" onclick="selectSize(this,'2XL')">2XL</button>
+        <button class="size-btn" onclick="selectSize(this,'3XL')">3XL</button>
+      </div>
+
+      <p class="product-price" id="prod-price"></p>
+
+      <div class="qty-control" style="margin-bottom:22px;">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <div class="qty-display" id="prod-qty">1</div>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+
+      <button class="btn-blue" onclick="handleAddToCart()">ADD TO CART</button>
+
+      <div class="customization-input">
+        <h2 style="margin-bottom:12px;">CUSTOMIZABLE TEXT</h2>
+        <input type="text" id="custom-name" placeholder="NAME ON BACK" />
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="footer"></footer>
+
+<script src="js/script.js"></script>
+<script>
+  let currentProduct = null;
+  let currentQty = 1;
+  let selectedSize = 'S';
+
+  function loadProduct() {
+    const id = parseInt(localStorage.getItem('vc_selected_product'));
+    if (!id) { window.location.href = 'shop.html'; return; }
+
+    currentProduct = PRODUCTS.find(p => p.id === id);
+    if (!currentProduct) { window.location.href = 'shop.html'; return; }
+
+    document.title = 'VC Jerseys – ' + currentProduct.name;
+    document.getElementById('prod-name').textContent = currentProduct.name;
+    
+    // Adaugă imaginea
+    document.getElementById('prod-img').src = currentProduct.img;
+    // NOU: Adaugă textul alternativ dinamic pentru SEO
+    document.getElementById('prod-img').alt = 'Tricou de fotbal ' + currentProduct.name; 
+    
+    document.getElementById('prod-desc').textContent = currentProduct.desc;
+    document.getElementById('prod-price').textContent = currentProduct.price.toFixed(2) + '$';
+    document.getElementById('prod-qty').textContent = 1;
+  }
+
+  function selectSize(btn, size) {
+    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedSize = size;
+  }
+
+  function changeQty(delta) {
+    currentQty = Math.max(1, currentQty + delta);
+    document.getElementById('prod-qty').textContent = currentQty;
+  }
+
+  function handleAddToCart() {
+    if (!currentProduct) return;
+    const customName = document.getElementById('custom-name').value.trim();
+    addItemToCart(currentProduct, currentQty, selectedSize, customName);
+    showToast('✓ ' + currentProduct.name + ' added to cart!');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadProduct();
+  });
+</script>
+</body>
+</html>

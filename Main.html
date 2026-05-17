@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VC Jerseys – World's Largest Fan Jersey Collection</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar"></nav>
+
+<!-- SEARCH OVERLAY -->
+<div class="search-overlay" id="searchOverlay"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero">
+  <div class="hero-text">
+    <h1>WORLD'S LARGEST<br>FAN JERSEY<br>COLLECTION</h1>
+    <p>Discover an unmatched selection of iconic football jerseys from legendary clubs and players around the world. Built for true fans, this collection brings together rare, classic, and modern kits in one place.</p>
+    <a href="shop.html" class="btn-yellow">SHOP NOW</a>
+  </div>
+  <div class="hero-img">
+    <img src="assets/Banner shirts.png" alt="Jersey Collection" onerror="this.style.display='none'" />
+  </div>
+</section>
+
+<!-- ═══════════ BEST SELLERS ═══════════ -->
+<section class="section">
+  <h2 class="section-title">BEST SELLERS</h2>
+  <div class="products-grid" id="best-sellers-grid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer"></footer>
+
+<script src="js/script.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const grid = document.getElementById('best-sellers-grid');
+    grid.innerHTML = PRODUCTS.map(p => productCardHTML(p)).join('');
+  });
+</script>
+</body>
+</html>

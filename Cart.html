@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VC Jerseys – Cart</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar"></nav>
+
+<!-- SEARCH OVERLAY -->
+<div class="search-overlay" id="searchOverlay"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════ CART PAGE ═══════════ -->
+<div class="cart-page">
+
+  <div class="cart-header">
+    <span>ITEMS</span>
+    <span>QUANTITY</span>
+    <span>PRICE</span>
+  </div>
+
+  <div id="cart-items-list"></div>
+
+  <div class="cart-subtotal" id="cart-subtotal"></div>
+
+</div>
+
+<!-- FOOTER -->
+<footer id="footer"></footer>
+
+<script src="js/script.js"></script>
+<script>
+  function renderCart() {
+    const cart = getCart();
+    const listEl = document.getElementById('cart-items-list');
+    const subtotalEl = document.getElementById('cart-subtotal');
+
+    if (!cart.length) {
+      listEl.innerHTML = `
+        <p style="font-family:var(--barlow);font-size:20px;color:#999;padding:50px 0;text-align:center">
+          Your cart is empty. 
+          <a href="shop.html" style="color:var(--blue);font-weight:700">Shop now →</a>
+        </p>`;
+      subtotalEl.innerHTML = '';
+      return;
+    }
+
+    listEl.innerHTML = cart.map((item, i) => `
+      <div class="cart-item">
+        <div class="cart-item-left">
+          <img src="${item.img}" alt="${item.name}" onerror="this.style.opacity=0.2" />
+          <div class="cart-item-info">
+            <h3>${item.qty}x ${item.name}</h3>
+            <p>${item.price.toFixed(2)}$ · Size: ${item.size}${item.customName ? ' · #' + item.customName : ''}</p>
+            <p style="margin-top:8px;cursor:pointer;color:#c00;font-size:13px" onclick="removeItem(${i})">✕ Remove</p>
+          </div>
+        </div>
+        <div class="cart-qty">
+          <button class="qty-btn" onclick="changeItemQty(${i}, -1)">−</button>
+          <div class="qty-display">${item.qty}</div>
+          <button class="qty-btn" onclick="changeItemQty(${i}, 1)">+</button>
+        </div>
+        <div class="cart-price">${(item.price * item.qty).toFixed(2)}$</div>
+      </div>
+    `).join('');
+
+    const total = getCartTotal();
+    subtotalEl.innerHTML = `
+      <p>Subtotal ${total.toFixed(2).replace('.', ',')}$</p>
+      <a href="shipping.html" class="btn-blue-lg">CHECKOUT</a>
+    `;
+  }
+
+  function changeItemQty(idx, delta) {
+    updateCartItemQty(idx, delta);
+    renderCart();
+  }
+
+  function removeItem(idx) {
+    removeCartItem(idx);
+    renderCart();
+    showToast('Item removed from cart.');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderCart();
+  });
+</script>
+</body>
+</html>

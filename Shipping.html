@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VC Jerseys – Shipping</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar"></nav>
+
+<!-- SEARCH OVERLAY -->
+<div class="search-overlay" id="searchOverlay"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════ SHIPPING PAGE ═══════════ -->
+<div class="shipping-page">
+
+  <h1 class="shipping-title">SHIPPING</h1>
+
+  <div class="shipping-layout">
+
+    <!-- LEFT: Form -->
+    <div class="shipping-form">
+
+      <h2>SHIPPING DETAILS</h2>
+
+      <div class="form-group">
+        <label>NAME &amp; SURNAME</label>
+        <input type="text" id="inp-name" placeholder="First Name" />
+      </div>
+
+      <div class="form-group">
+        <label>EMAIL</label>
+        <input type="email" id="inp-email" placeholder="example@gmail.com" />
+      </div>
+
+      <div class="form-group">
+        <label>ADDRESS</label>
+        <input type="text" id="inp-address" placeholder="Street Name" />
+      </div>
+
+      <div class="form-group">
+        <label>POST ADDRESS</label>
+        <input type="text" id="inp-postal" placeholder="Postal Code" />
+      </div>
+
+      <h2 style="margin-top:36px;">PAYMENT METHOD</h2>
+
+      <div class="form-group">
+        <label>CARD HOLDER NAME</label>
+        <input type="text" id="inp-cardholder" placeholder="Ex: ION POPESCU" />
+      </div>
+
+      <div class="form-group">
+        <label>CARD NUMBER</label>
+        <input type="text" id="inp-cardnum" placeholder="Ex: 5555 5008 3003 0331" maxlength="19" oninput="formatCard(this)" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>EXPIRATION DATE</label>
+          <input type="text" id="inp-expiry" placeholder="Ex: 05/29" maxlength="5" oninput="formatExpiry(this)" />
+        </div>
+        <div class="form-group">
+          <label>CVV</label>
+          <input type="text" id="inp-cvv" placeholder="Ex: 389" maxlength="3" />
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Order Review -->
+    <div class="order-review">
+      <h2>ORDER REVIEW</h2>
+      <div id="order-items"></div>
+      <div class="order-subtotal">
+        <span class="sub-label">Subtotal</span>
+        <span class="sub-amount" id="order-total"></span>
+      </div>
+      <button class="btn-blue" onclick="placeOrder()">CHECKOUT</button>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer id="footer"></footer>
+
+<script src="js/script.js"></script>
+<script>
+  function renderOrderReview() {
+    const cart = getCart();
+    const itemsEl = document.getElementById('order-items');
+    const totalEl = document.getElementById('order-total');
+
+    if (!cart.length) {
+      itemsEl.innerHTML = '<p style="font-family:var(--barlow);color:#999;font-size:15px">No items in cart.</p>';
+      totalEl.textContent = '0.00$';
+      return;
+    }
+
+    itemsEl.innerHTML = cart.map(c => `
+      <div class="order-item">
+        <span class="item-name">${c.qty}x ${c.name}</span>
+        <span class="item-price">${(c.price * c.qty).toFixed(2)}$</span>
+      </div>
+    `).join('');
+
+    const total = getCartTotal();
+    totalEl.textContent = total.toFixed(2).replace('.', ',') + '$';
+  }
+
+  function validateForm() {
+    const fields = ['inp-name', 'inp-email', 'inp-address', 'inp-postal', 'inp-cardholder', 'inp-cardnum', 'inp-expiry', 'inp-cvv'];
+    
+    // 1. Verificăm dacă sunt câmpuri goale
+    for (const id of fields) {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) {
+        el.style.boxShadow = '0 0 0 2px #c00';
+        el.focus();
+        showToast('⚠ Te rog completează toate câmpurile!');
+        return false;
+      }
+      el.style.boxShadow = '';
+    }
+
+    // 2. Verificăm dacă emailul este valid (conține @ și domeniu)
+    const emailEl = document.getElementById('inp-email');
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(emailEl.value.trim())) {
+      emailEl.style.boxShadow = '0 0 0 2px #c00';
+      emailEl.focus();
+      showToast('⚠ Te rog introdu un email valid!');
+      return false;
+    }
+
+    // 3. Verificăm dacă CVV-ul conține strict 3 cifre
+    const cvvEl = document.getElementById('inp-cvv');
+    const cvvRegex = /^[0-9]{3}$/;
+    if (!cvvRegex.test(cvvEl.value.trim())) {
+      cvvEl.style.boxShadow = '0 0 0 2px #c00';
+      cvvEl.focus();
+      showToast('⚠ CVV-ul trebuie să fie format din 3 cifre!');
+      return false;
+    }
+
+    return true;
+  }
+
+  function placeOrder() {
+    if (!getCart().length) {
+      showToast('⚠ Your cart is empty!');
+      return;
+    }
+    if (!validateForm()) return;
+
+    clearCart();
+    window.location.href = 'success.html';
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderOrderReview();
+  });
+</script>
+</body>
+</html>
